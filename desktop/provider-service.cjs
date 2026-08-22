@@ -118,11 +118,64 @@ async function readJsonSafely(response) {
   }
 }
 
-function friendlyHttpError(status) {
-  if (status === 401 || status === 403) {
+function providerErrorFingerprint(data) {
+  const values = [];
+  const visit = (value, depth = 0) => {
+    if (depth > 5 || value == null) {
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.slice(0, 5).forEach((item) => visit(item, depth + 1));
+      return;
+    }
+    if (typeof value !== "object") {
+      return;
+    }
+    for (const key of ["code", "status", "type", "reason", "error", "message"]) {
+      const item = value[key];
+      if (typeof item === "string") {
+        values.push(item.slice(0, 300));
+      } else if (item && typeof item === "object") {
+        visit(item, depth + 1);
+      }
+    }
+    if (Array.isArray(value.details)) {
+      visit(value.details, depth + 1);
+    }
+  };
+  visit(data);
+  return values.join(" ").toLowerCase();
+}
+
+function friendlyHttpError(status, data) {
+  const fingerprint = providerErrorFingerprint(data);
+  const authenticationFailure =
+    status === 401 ||
+    /(?:api[ _-]?key.{0,24}(?:invalid|incorrect|expired|revoked)|(?:invalid|incorrect|expired|revoked).{0,24}api[ _-]?key|api_key_invalid|authentication_error|unauthenticated)/i.test(
+      fingerprint,
+    );
+
+  if (authenticationFailure) {
     return new ProviderError(
       "authentication",
       "The provider rejected this API key. Check or replace the saved key.",
+      status,
+    );
+  }
+  if (status === 402) {
+    return new ProviderError(
+      "billing",
+      "The provider reported insufficient balance or disabled billing. Check billing in the provider console.",
+      status,
+    );
+  }
+  if (
+    status === 403 ||
+    /permission[ _-]?denied|forbidden|access[ _-]?denied/i.test(fingerprint)
+  ) {
+    return new ProviderError(
+      "permission_denied",
+      "The provider denied access. Check project or team permissions, model access, billing, and regional availability.",
       status,
     );
   }
@@ -137,6 +190,20 @@ function friendlyHttpError(status) {
     return new ProviderError(
       "rate_limit",
       "The provider reported a rate limit or quota issue. Wait a moment or check billing.",
+      status,
+    );
+  }
+  if (status === 400 || status === 422) {
+    return new ProviderError(
+      "invalid_request",
+      "The provider rejected the request settings. Check the model name and try again.",
+      status,
+    );
+  }
+  if (status >= 500) {
+    return new ProviderError(
+      "provider_unavailable",
+      "The provider is temporarily unavailable. Try again shortly or use the local demo.",
       status,
     );
   }
@@ -207,7 +274,7 @@ async function postJson(url, options, signal) {
   }
   const data = await readJsonSafely(response);
   if (!response.ok) {
-    throw friendlyHttpError(response.status);
+    throw friendlyHttpError(response.status, data);
   }
   return data;
 }

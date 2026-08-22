@@ -1,6 +1,6 @@
 {
   "name": "constellation-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A private, local-first symbolic reflection app for macOS with optional BYOK AI.",
   "private": true,
   "license": "MIT",

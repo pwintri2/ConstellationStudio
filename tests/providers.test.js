@@ -98,3 +98,87 @@ it("blocks crisis material before any provider request", async () => {
   ).rejects.toMatchObject({ code: "safety_notice" });
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+describe.each([
+  {
+    name: "xAI invalid-key details returned with HTTP 400",
+    status: 400,
+    body: { code: "invalid-argument", error: "Incorrect API key provided" },
+    code: "authentication",
+  },
+  {
+    name: "Gemini API_KEY_INVALID details returned in an array",
+    status: 400,
+    body: [
+      {
+        error: {
+          code: 400,
+          status: "INVALID_ARGUMENT",
+          details: [{ reason: "API_KEY_INVALID" }],
+        },
+      },
+    ],
+    code: "authentication",
+  },
+  {
+    name: "standard HTTP authentication failure",
+    status: 401,
+    body: { error: { type: "authentication_error" } },
+    code: "authentication",
+  },
+  {
+    name: "insufficient provider balance",
+    status: 402,
+    body: { error: { type: "insufficient_balance" } },
+    code: "billing",
+  },
+  {
+    name: "project or team permission failure",
+    status: 403,
+    body: { error: { status: "PERMISSION_DENIED" } },
+    code: "permission_denied",
+  },
+  {
+    name: "model unavailable",
+    status: 404,
+    body: { error: { code: "model_not_found" } },
+    code: "model_unavailable",
+  },
+  {
+    name: "invalid request fields",
+    status: 422,
+    body: { error: { type: "invalid_request_error" } },
+    code: "invalid_request",
+  },
+  {
+    name: "rate or quota limit",
+    status: 429,
+    body: { error: { code: "rate_limit_exceeded" } },
+    code: "rate_limit",
+  },
+  {
+    name: "temporary provider outage",
+    status: 503,
+    body: { error: { type: "server_error" } },
+    code: "provider_unavailable",
+  },
+])("provider error classification: $name", ({ status, body, code }) => {
+  it(`maps HTTP ${status} to ${code}`, async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+
+    await expect(
+      generateReflection(
+        { provider: "openai", model: "gpt-5.6", apiKey: "provider-secret" },
+        { kind: "test" },
+      ),
+    ).rejects.toMatchObject({ code, status });
+  });
+});

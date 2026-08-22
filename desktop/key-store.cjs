@@ -175,10 +175,16 @@ function createKeyStore({ filePath, safeStorage, defaultModels }) {
     let apiKey;
     try {
       const buffer = Buffer.from(encrypted, "base64");
-      apiKey =
-        typeof safeStorage.decryptStringAsync === "function"
-          ? await safeStorage.decryptStringAsync(buffer)
-          : safeStorage.decryptString(buffer);
+      if (typeof safeStorage.decryptStringAsync === "function") {
+        const decrypted = await safeStorage.decryptStringAsync(buffer);
+        apiKey =
+          typeof decrypted === "string" ? decrypted : decrypted?.result;
+      } else {
+        apiKey = safeStorage.decryptString(buffer);
+      }
+      if (typeof apiKey !== "string" || !apiKey.trim() || apiKey.length > 1_024) {
+        throw new Error("Invalid decrypted key.");
+      }
     } catch {
       throw new Error(
         "The saved key could not be unlocked. Remove it and save it again.",

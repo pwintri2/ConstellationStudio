@@ -2,10 +2,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const { createKeyStore } = require("../desktop/key-store.cjs");
+const { generateReflection } = require("../desktop/provider-service.cjs");
 
 const temporaryDirectories = [];
 const defaultModels = {
@@ -22,7 +23,10 @@ function createFixture() {
     isEncryptionAvailable: () => true,
     encryptStringAsync: async (plain) => Buffer.from(`encrypted:${plain}`, "utf8"),
     decryptStringAsync: async (buffer) =>
-      buffer.toString("utf8").replace(/^encrypted:/, ""),
+      ({
+        result: buffer.toString("utf8").replace(/^encrypted:/, ""),
+        shouldReEncrypt: false,
+      }),
   };
   const filePath = path.join(directory, "providers.enc.json");
   return {
@@ -32,6 +36,7 @@ function createFixture() {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   for (const directory of temporaryDirectories.splice(0)) {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -54,6 +59,38 @@ describe("encrypted provider key store", () => {
       provider: "gemini",
       apiKey: "private-test-key",
     });
+  });
+
+  it("passes the string returned inside Electron's async decrypt result to providers", async () => {
+    const { store } = createFixture();
+    await store.save({
+      provider: "openai",
+      apiKey: "decrypted-test-key",
+      model: "gpt-5.6",
+    });
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          output: [
+            {
+              type: "message",
+              content: [{ type: "output_text", text: "Connection ready." }],
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const config = await store.getActive();
+    await expect(
+      generateReflection(config, { kind: "test" }),
+    ).resolves.toBe("Connection ready.");
+
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
+      "Bearer decrypted-test-key",
+    );
   });
 
   it("removes a saved key without changing constellation data", async () => {

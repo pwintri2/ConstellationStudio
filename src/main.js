@@ -146,7 +146,7 @@ function renderApp() {
       <footer class="app-footer">
         <div class="footer-mark" aria-hidden="true">✦</div>
         <p>Go slowly. You can stop, move a figure back, or start fresh at any time.</p>
-        <span>Private on this Mac · v1.0</span>
+        <span>Private on this Mac · v1.0.1</span>
       </footer>
     </div>
     ${renderSettings(ui)}
