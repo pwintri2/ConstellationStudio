@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+build/icon.icns
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.constellation.json
+.DS_Store
+*.log

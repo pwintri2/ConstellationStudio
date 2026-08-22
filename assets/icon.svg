@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="32%" cy="18%" r="95%">
+      <stop offset="0" stop-color="#5d396c"/>
+      <stop offset="0.55" stop-color="#321c3c"/>
+      <stop offset="1" stop-color="#1b0d22"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f4d47d"/>
+      <stop offset="1" stop-color="#c89652"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#100715" flood-opacity=".45"/>
+    </filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="326" fill="none" stroke="#fff4dd" stroke-opacity=".07" stroke-width="3"/>
+  <circle cx="512" cy="512" r="236" fill="none" stroke="#fff4dd" stroke-opacity=".09" stroke-width="3"/>
+  <path d="M512 186V838M186 512H838M281 281L743 743M743 281L281 743" fill="none" stroke="#fff4dd" stroke-opacity=".055" stroke-width="3"/>
+  <ellipse cx="512" cy="512" rx="325" ry="190" fill="none" stroke="url(#orbit)" stroke-opacity=".62" stroke-width="10" transform="rotate(-23 512 512)"/>
+  <ellipse cx="512" cy="512" rx="325" ry="190" fill="none" stroke="#49cfc3" stroke-opacity=".38" stroke-width="7" transform="rotate(37 512 512)"/>
+  <g filter="url(#shadow)">
+    <circle cx="512" cy="512" r="92" fill="#ff785f"/>
+    <circle cx="512" cy="512" r="57" fill="#fff4dd" fill-opacity=".2"/>
+    <path d="M512 465l13 30 32 4-24 22 7 31-28-16-28 16 7-31-24-22 32-4Z" fill="#fff4dd"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="286" cy="348" r="36" fill="#49cfc3"/>
+    <circle cx="746" cy="362" r="31" fill="#efc96d"/>
+    <circle cx="742" cy="690" r="40" fill="#a98bb8"/>
+    <circle cx="285" cy="682" r="29" fill="#df7d9d"/>
+  </g>
+  <circle cx="286" cy="348" r="14" fill="#fff4dd" fill-opacity=".35"/>
+  <circle cx="746" cy="362" r="12" fill="#fff4dd" fill-opacity=".4"/>
+  <circle cx="742" cy="690" r="15" fill="#fff4dd" fill-opacity=".3"/>
+  <circle cx="285" cy="682" r="11" fill="#fff4dd" fill-opacity=".3"/>
+</svg>

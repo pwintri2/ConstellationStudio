@@ -1,0 +1,54 @@
+appId: com.philipwintrip.constellationstudio
+productName: Constellation Studio
+copyright: Copyright © 2026
+
+directories:
+  output: release
+  buildResources: build
+
+extraMetadata:
+  main: desktop/main.cjs
+
+files:
+  - package.json
+  - desktop/**/*
+  - dist/**/*
+  - "!**/*.map"
+  - "!tests{,/**/*}"
+  - "!release{,/**/*}"
+
+asar: true
+compression: maximum
+npmRebuild: false
+
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+mac:
+  identity: "-"
+  icon: build/icon.icns
+  category: public.app-category.lifestyle
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  artifactName: Constellation-Studio-${version}-${arch}.${ext}
+
+dmg:
+  title: Constellation Studio ${version}
+  sign: false
+  contents:
+    - x: 140
+      y: 180
+      type: file
+    - x: 420
+      y: 180
+      type: link
+      path: /Applications
